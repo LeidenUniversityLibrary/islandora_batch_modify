@@ -46,6 +46,7 @@ The columns must have the following values:
    * 'remove_from_collection' (for removing the object from a collection)
    * 'generate_ocr', 'generate_hocr' or 'generate_all_ocr' (for generating OCR, HOCR or both OCR and HOCR for pages, generate_ocr will aggregate pre-made OCR of pages)
    * 'basic2large' (for changing a basic image to a large image)
+   * 'delete_object' (for deleting the object, this cannot be undone!)
 3. This value can be:
    * empty. This can only be used with a valid datastream id in column 2 which can be generated (so is a derivative).
    * the value 'generate' is also possible to generate the derivative.

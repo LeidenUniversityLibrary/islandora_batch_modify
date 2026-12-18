@@ -103,6 +103,9 @@ function islandora_batch_modify_parse_csv_file($csvfile, $logfunction) {
       elseif ($modifywhat === 'remove_from_collection') {
         $result[$objectid][$modifywhat]["is_about"] = 'collection';
       }
+      elseif ($modifywhat === 'delete_object') {
+        $result[$objectid][$modifywhat]["is_about"] = 'object';
+      }
       elseif (substr($modifywhat, 0, strlen('property')) === 'property') {
         $result[$objectid][$modifywhat]["is_about"] = 'property';
       }
@@ -198,6 +201,29 @@ function islandora_batch_modify_do_work_for_one($object, $modifywhat, $modifyinf
       elseif (in_array($value, $beforeparentids)) {
         if ($loglevel === 'notice' || $loglevel === 'error') {
           $logfunction(t('Failed to remove object @objectid from collection @value', array('@value' => $value, '@objectid' => $objectid)), 'error');
+        }
+      }
+    }
+    elseif ($modifywhat === 'delete_object') {
+      if ($loglevel === 'notice') {
+        $logfunction(t('Preparing to delete object @objectid.', array('@objectid' => $objectid)), 'notice');
+      }
+      if (isset($modifyinfo['value']) && $modifyinfo['value']) {
+         $is_deleted = islandora_delete_object($object);
+         if ($is_deleted) {
+           if ($loglevel === 'notice') {
+             $logfunction(t('Object @objectid is deleted.', array('@objectid' => $objectid)), 'notice');
+           }
+         }
+         else {
+           if ($loglevel === 'notice' || $loglevel === 'error') {
+             $logfunction(t('Failed to delete object @objectid', array('@objectid' => $objectid)), 'error');
+           }
+         }
+      }
+      else {
+        if ($loglevel === 'notice') {
+          $logfunction(t('Object @objectid not deleted, because last column not true.', array('@objectid' => $objectid)), 'notice');
         }
       }
     }

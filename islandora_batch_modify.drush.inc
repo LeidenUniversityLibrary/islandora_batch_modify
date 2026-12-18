@@ -77,13 +77,23 @@ function drush_islandora_batch_modify() {
 
   if ($workinfo) {
     $askbeforedoing = FALSE;
+    $count_to_delete = 0;
     foreach ($workinfo as $objid => $info) {
       if (isset($info['POLICY']) || isset($info['RELS-EXT']) || isset($info['RELS-INT'])) {
         $askbeforedoing = TRUE;
       }
+      if (isset($info['delete_object']) && $info['delete_object']) {
+        $count_to_delete++;
+      }
     }
     if ($askbeforedoing) {
       if (!drush_confirm(t('Warning: Are you sure you want to change POLICY, RELS-EXT or RELS-INT datastreams?'))) {
+        drush_log(t('Cancelled.'), 'notice');
+        return;
+      }
+    }
+    if ($count_to_delete > 0) {
+      if (!drush_confirm(t('Warning: Are you sure you want to delete @count objects? They are gone forever!', array('@count' => $count_to_delete)))) {
         drush_log(t('Cancelled.'), 'notice');
         return;
       }
